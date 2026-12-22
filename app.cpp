@@ -6,7 +6,7 @@ int main() {
 
     // при отваряне на началната страница връщаме текст
     server.Get("/", [](const httplib::Request&, httplib::Response& res) {
-        res.set_content("Hello DevOps!", "text/plain");
+        res.set_content("Hello!", "text/plain");
         });
 
     std::cout << "http://localhost:5000" << std::endl;
