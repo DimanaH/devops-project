@@ -1,11 +1,11 @@
 ﻿name: CI
 
 on:
-  push:                  # пускай при всяко качване
+  push:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest   # чист Linux компютър от GitHub
+    runs-on: ubuntu-latest
     steps:
       - name: Get the code
         uses: actions/checkout@v5
@@ -18,3 +18,25 @@ jobs:
           ./app &
           sleep 2
           curl --fail http://localhost:5000 | grep "Hello DevOps!"
+
+  sast:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+
+      - name: Start CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: security-extended
+
+      - name: Build
+        run: g++ app.cpp -o app -std=c++17 -pthread
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
