@@ -1,6 +1,12 @@
 ﻿#include "httplib.h"
 #include <iostream>
+#include <cstdio>
 
+// нарочна слабост за демото: текстът не се побира в масива
+void unsafeDemo() {
+    char buffer[8];
+    sprintf(buffer, "%s", "This text is much too long");
+}
 int main() {
     httplib::Server server;
 
