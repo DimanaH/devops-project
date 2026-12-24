@@ -51,9 +51,14 @@ jobs:
           image: devops-app
           fail-build: false
           output-format: table
-
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y cppcheck
+           - run: cppcheck --error-exitcode=1 --enable=warning,style --suppress=missingInclude --suppress=missingIncludeSystem "--suppress=*:httplib.h" app.cpp
   deploy:
-    needs: [build-and-test, sast, image-scan]   # чака другите да минат
+    needs: [build-and-test, sast, image-scan, lint]
     if: github.ref == 'refs/heads/main'         # само от main
     runs-on: self-hosted                        # твоят компютър
     defaults:
