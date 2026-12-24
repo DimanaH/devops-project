@@ -40,3 +40,28 @@ jobs:
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
+
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t devops-app .
+      - uses: anchore/scan-action@v7
+        with:
+          image: devops-app
+          fail-build: false
+          output-format: table
+
+  deploy:
+    needs: [build-and-test, sast, image-scan]   # чака другите да минат
+    if: github.ref == 'refs/heads/main'         # само от main
+    runs-on: self-hosted                        # твоят компютър
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t devops-app:${{ github.sha }} .
+      - run: kubectl apply -f k8s.yaml
+      - run: kubectl set image deployment/devops-app web=devops-app:${{ github.sha }}
+      - run: kubectl rollout status deployment/devops-app --timeout=120s
